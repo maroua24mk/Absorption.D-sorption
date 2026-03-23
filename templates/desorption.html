@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Désorption – GP</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav>
+  <a href="/" class="nav-brand">GP<span> / Colonnes</span></a>
+  <div class="nav-links">
+    <a href="/">Accueil</a>
+    <a href="/absorption">Absorption</a>
+    <a href="/desorption" class="active">Désorption</a>
+  </div>
+</nav>
+
+<div class="page">
+
+  <div class="page-header">
+    <h1>Désorption multi-étages</h1>
+    <p>Calcul du facteur de désorption S et de l'évolution de la composition par étage.</p>
+  </div>
+
+  <!-- Formulaire -->
+  <div class="card">
+    <div class="card-title">Paramètres d'entrée</div>
+    <form method="POST">
+
+      <div class="form-grid">
+
+        <label>
+          Débit de liquide L
+          <input type="number" step="any" name="L" placeholder="ex: 200" required
+                 value="{{ request.form.L if request.method == 'POST' else '' }}">
+        </label>
+
+        <label>
+          Débit de gaz G
+          <input type="number" step="any" name="G" placeholder="ex: 100" required
+                 value="{{ request.form.G if request.method == 'POST' else '' }}">
+        </label>
+
+        <label>
+          Fraction molaire entrante x₀
+          <input type="number" step="any" name="x0" placeholder="ex: 0.05" required
+                 value="{{ request.form.x0 if request.method == 'POST' else '' }}">
+        </label>
+
+        <label>
+          Fraction molaire gaz yn
+          <input type="number" step="any" name="yn" placeholder="ex: 0.0" required
+                 value="{{ request.form.yn if request.method == 'POST' else '' }}">
+        </label>
+
+        <label>
+          Constante d'équilibre m
+          <input type="number" step="any" name="m" placeholder="ex: 2.5" required
+                 value="{{ request.form.m if request.method == 'POST' else '' }}">
+        </label>
+
+        <label>
+          Nombre d'étages n
+          <input type="number" min="1" name="n" placeholder="ex: 5" required
+                 value="{{ request.form.n if request.method == 'POST' else '' }}">
+        </label>
+
+      </div>
+
+      <div class="btn-row">
+        <button type="submit" class="btn btn-teal">Calculer</button>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Résultats -->
+  {% if x_values %}
+
+  <div class="card">
+    <div class="card-title">Résultats</div>
+
+    <div class="stats-grid">
+      <div class="stat">
+        <div class="label">Facteur désorption S</div>
+        <div class="value">{{ S }}</div>
+      </div>
+      <div class="stat">
+        <div class="label">Nombre d'étages</div>
+        <div class="value">{{ n }}</div>
+      </div>
+      <div class="stat">
+        <div class="label">x entrée (x₀)</div>
+        <div class="value">{{ x_values[0] }}</div>
+      </div>
+      <div class="stat">
+        <div class="label">x sortie (xₙ)</div>
+        <div class="value">{{ x_values[-1] }}</div>
+      </div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Étage</th>
+            <th>Composition x</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for i in range(1, n+1) %}
+          <tr>
+            <td>{{ i }}</td>
+            <td>{{ x_values[i] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% if image %}
+  <div class="card">
+    <div class="card-title">Courbe d'évolution</div>
+    <img src="{{ image }}" class="graph-img" alt="Courbe désorption">
+  </div>
+  {% endif %}
+
+  {% endif %}
+
+</div>
+</body>
+</html>

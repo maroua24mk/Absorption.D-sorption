@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Absorption – GP</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav>
+  <a href="/" class="nav-brand">GP<span> / Colonnes</span></a>
+  <div class="nav-links">
+    <a href="/">Accueil</a>
+    <a href="/absorption" class="active">Absorption</a>
+    <a href="/desorption">Désorption</a>
+  </div>
+</nav>
+
+<div class="page">
+
+  <div class="page-header">
+    <h1>Absorption à courant croisé</h1>
+    <p>Calcul automatique du nombre d'étages pour atteindre l'objectif d'absorption.</p>
+  </div>
+
+  <!-- Formulaire -->
+  <div class="card">
+    <div class="card-title">Paramètres d'entrée</div>
+    <form method="POST">
+
+      <div class="form-grid">
+
+        <label>
+          Exercice
+          <select name="exercise">
+            <option value="1">Exercice 1 – gazole + huile</option>
+            <option value="2">Exercice 2 – fumées SO₂</option>
+          </select>
+        </label>
+
+        <label>
+          Débit de gaz G'
+          <input type="number" step="any" name="G" placeholder="ex: 100" required
+                 value="{{ request.form.G if request.method == 'POST' else '' }}">
+        </label>
+
+        <label>
+          Débit de solvant L'
+          <input type="number" step="any" name="L" placeholder="ex: 150" required
+                 value="{{ request.form.L if request.method == 'POST' else '' }}">
+        </label>
+
+        <label>
+          Fraction molaire y₀
+          <input type="number" step="any" name="y0" placeholder="ex: 0.05" required
+                 value="{{ request.form.y0 if request.method == 'POST' else '' }}">
+        </label>
+
+        <label>
+          Fraction molaire x₀
+          <input type="number" step="any" name="x0" placeholder="ex: 0.0" required
+                 value="{{ request.form.x0 if request.method == 'POST' else '' }}">
+        </label>
+
+        <label>
+          Constante d'équilibre m
+          <input type="number" step="any" name="m" placeholder="ex: 2.5" required
+                 value="{{ request.form.m if request.method == 'POST' else '' }}">
+        </label>
+
+        <label>
+          Objectif y (vide = 10 % de y₀)
+          <input type="number" step="any" name="y_obj" placeholder="optionnel"
+                 value="{{ request.form.y_obj if request.method == 'POST' else '' }}">
+        </label>
+
+      </div>
+
+      <div class="btn-row">
+        <button type="submit" class="btn btn-purple">Calculer</button>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Résultats -->
+  {% if results %}
+
+  <div class="card">
+    <div class="card-title">Résultats – Exercice {{ results.exercise }}</div>
+
+    <div class="stats-grid">
+      <div class="stat">
+        <div class="label">Nombre d'étages</div>
+        <div class="value">{{ results.stage }}</div>
+      </div>
+      <div class="stat">
+        <div class="label">Facteur absorption A</div>
+        <div class="value">{{ results.A }}</div>
+      </div>
+      <div class="stat">
+        <div class="label">Taux d'absorption</div>
+        <div class="value">{{ results.tau }}<span class="unit">%</span></div>
+      </div>
+      <div class="stat">
+        <div class="label">Objectif y</div>
+        <div class="value">{{ results.y_obj }}</div>
+      </div>
+    </div>
+
+    <div class="perf">
+      <span>⏱ Temps : {{ results.time_ms }} ms</span>
+      <span>💾 Mémoire : {{ results.mem_kb }} KB</span>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Étage</th>
+            <th>X</th>
+            <th>Y</th>
+            <th>x</th>
+            <th>y</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in results.compositions %}
+          <tr>
+            <td>{{ c.stage }}</td>
+            <td>{{ c.X }}</td>
+            <td>{{ c.Y }}</td>
+            <td>{{ c.x }}</td>
+            <td>{{ c.y }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Diagramme</div>
+    <img src="{{ results.graph }}" class="graph-img" alt="Diagramme absorption">
+  </div>
+
+  {% endif %}
+
+</div>
+</body>
+</html>

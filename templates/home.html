@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GP – Calculs de colonnes</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav>
+  <a href="/" class="nav-brand">GP<span> / Colonnes</span></a>
+  <div class="nav-links">
+    <a href="/" class="active">Accueil</a>
+    <a href="/absorption">Absorption</a>
+    <a href="/desorption">Désorption</a>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="hero">
+    <h1>Calculs de colonnes</h1>
+    <p>Outil de calcul pour les procédés d'absorption et de désorption multi-étages à courant croisé.</p>
+
+    <div class="cards-grid">
+
+      <a href="/absorption" class="module-card purple">
+        <div class="icon">🔽</div>
+        <h2>Absorption</h2>
+        <p>Calcul des étages, facteur A, taux d'absorption et diagramme courant croisé.</p>
+      </a>
+
+      <a href="/desorption" class="module-card teal">
+        <div class="icon">🔼</div>
+        <h2>Désorption</h2>
+        <p>Facteur de désorption S, évolution de la composition par étage et courbe.</p>
+      </a>
+
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
